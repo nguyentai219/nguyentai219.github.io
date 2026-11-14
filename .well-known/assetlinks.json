@@ -22,5 +22,17 @@
         "24:10:97:00:B3:10:E6:6A:3C:6B:70:67:E2:BC:A0:ED:12:EF:92:BB:59:AB:ED:4C:88:9A:AF:82:19:21:CE:06"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.nguyentai219.tokhai",
+      "sha256_cert_fingerprints": [
+        "F7:3F:84:AB:C9:DE:FC:B4:C2:D2:DB:29:62:CD:BF:61:79:2C:65:A3:58:F9:FD:4C:54:86:04:20:C1:B1:A2:AD"
+      ]
+    }
   }
 ]
