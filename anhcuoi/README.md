@@ -23,6 +23,7 @@ mỗi lần build lại tăng `versionCode`/`versionName` trong `AndroidManifest
 
 | Phiên bản | Ngày | Thay đổi |
 |-----------|------|----------|
+| **1.1.2** | 2026-12-08 | ♻️ Tác vụ quét Drive tự giữ cho mình luôn chạy: 45 ngày không có thay đổi thì ghi `data/keepalive.txt` (GitHub tắt tác vụ chạy theo lịch nếu repo công khai 60 ngày không đổi) |
 | **1.1.1** | 2026-12-08 | 🔗 Đổi địa chỉ ngắn, dễ gõ: **nguyentai219.github.io/anhcuoi/** (địa chỉ cũ `/AnhCuoi/` tự chuyển sang); APK 1.1.1 mở địa chỉ mới |
 | **1.1.0** | 2026-12-08 | 📺 Tự nhận biết thiết bị: **TV** (giao diện chữ to, điều khiển bằng remote: ◀▶ chuyển ảnh, OK dừng/chạy, Back thoát), **máy tính / màn hình ngang** (thư mục con thành lưới thẻ có ảnh bìa, rê chuột hiện nút, nhấp đúp toàn màn hình, phím ←→ Space F Esc); ảnh bìa mỗi thư mục; tự chờ rồi thử lại khi mạng yếu/Google giới hạn; APK 1.1.0 cài được trên Android TV (hiện ở màn hình chính TV) |
 | **1.0.0** | 2026-12-08 | Bản đầu tiên: quét Drive tự động, chọn thư mục, xem tiếp, thu phóng theo khuôn mặt, app Android 1.0.0 |
