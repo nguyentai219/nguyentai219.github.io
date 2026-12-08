@@ -1,6 +1,6 @@
 # 💍 Ảnh Cưới — Trình chiếu ảnh từ Google Drive
 
-Trang web: https://nguyentai219.github.io/AnhCuoi/ · App Android: [`android/release/AnhCuoi.apk`](android/release/AnhCuoi.apk)
+Trang web: https://nguyentai219.github.io/anhcuoi/ · App Android: [`android/release/AnhCuoi.apk`](android/release/AnhCuoi.apk)
 
 - **Tự quét khi mở**: đọc các thư mục gốc trong `config.json` (và thư mục thêm trong ⚙ Cài đặt), quét mọi thư mục con.
   - App Android: đọc thẳng Google Drive mỗi lần mở (không cần khoá API).
@@ -10,7 +10,7 @@ Trang web: https://nguyentai219.github.io/AnhCuoi/ · App Android: [`android/rel
 - Chọn trình chiếu **tất cả**, **thư mục gốc** hoặc **thư mục con**; thoát giữa chừng → lần sau mở lại hỏi **Xem tiếp / Chọn lại**.
 - Hiệu ứng thu phóng chậm vào vùng chứa **mọi khuôn mặt** (dò bằng face-api SSD MobileNet chạy trên máy, `lib/`), mọi khuôn mặt luôn nằm trọn trong màn hình.
 - Tự nhận biết thiết bị (điện thoại / máy tính / TV) để đổi giao diện và cách điều khiển.
-- Dữ liệu trên máy dùng khoá có tiền tố `anhcuoi_`; cache Service Worker tiền tố `anh-cuoi-`; chỉ xử lý request trong `/AnhCuoi/`.
+- Dữ liệu trên máy dùng khoá có tiền tố `anhcuoi_`; cache Service Worker tiền tố `anh-cuoi-`; chỉ xử lý request trong `/anhcuoi/`.
 
 ## App Android (`android/`)
 
@@ -23,5 +23,6 @@ mỗi lần build lại tăng `versionCode`/`versionName` trong `AndroidManifest
 
 | Phiên bản | Ngày | Thay đổi |
 |-----------|------|----------|
+| **1.1.1** | 2026-12-08 | 🔗 Đổi địa chỉ ngắn, dễ gõ: **nguyentai219.github.io/anhcuoi/** (địa chỉ cũ `/AnhCuoi/` tự chuyển sang); APK 1.1.1 mở địa chỉ mới |
 | **1.1.0** | 2026-12-08 | 📺 Tự nhận biết thiết bị: **TV** (giao diện chữ to, điều khiển bằng remote: ◀▶ chuyển ảnh, OK dừng/chạy, Back thoát), **máy tính / màn hình ngang** (thư mục con thành lưới thẻ có ảnh bìa, rê chuột hiện nút, nhấp đúp toàn màn hình, phím ←→ Space F Esc); ảnh bìa mỗi thư mục; tự chờ rồi thử lại khi mạng yếu/Google giới hạn; APK 1.1.0 cài được trên Android TV (hiện ở màn hình chính TV) |
 | **1.0.0** | 2026-12-08 | Bản đầu tiên: quét Drive tự động, chọn thư mục, xem tiếp, thu phóng theo khuôn mặt, app Android 1.0.0 |

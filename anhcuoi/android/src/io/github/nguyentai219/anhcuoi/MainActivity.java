@@ -28,13 +28,13 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * App Ảnh Cưới: mở trang trình chiếu https://nguyentai219.github.io/AnhCuoi/ trong WebView toàn màn hình
+ * App Ảnh Cưới: mở trang trình chiếu https://nguyentai219.github.io/anhcuoi/ trong WebView toàn màn hình
  * (sửa trang web là app tự có bản mới, không cần cài lại APK).
  * Cầu nối "AnhCuoiApp" cho trang web đọc trực tiếp danh sách thư mục Google Drive (trình duyệt thường bị chặn
  * do CORS) → app quét lại thư mục ngay mỗi lần mở.
  */
 public class MainActivity extends Activity {
-    static final String HOME = "https://nguyentai219.github.io/AnhCuoi/";
+    static final String HOME = "https://nguyentai219.github.io/anhcuoi/";
     static final String HOST = "nguyentai219.github.io";
     WebView web;
     final Handler ui = new Handler(Looper.getMainLooper());
@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
     }
 
     boolean openOutside(Uri u) {
-        if (u != null && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/AnhCuoi/")) return false;
+        if (u != null && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/anhcuoi/")) return false;
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
         return true;
     }
@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
     /** Cầu nối cho trang web. Chỉ cho đọc trang xem thư mục công khai của Google Drive. */
     class Bridge {
         @JavascriptInterface
-        public String version() { return "1.1.0"; }
+        public String version() { return "1.1.1"; }
 
         /** true nếu đang chạy trên Android TV / TV Box → trang web dùng giao diện TV (chữ to, điều khiển bằng remote) */
         @JavascriptInterface
