@@ -1,7 +1,9 @@
 package io.github.nguyentai219.anhcuoi;
 
 import android.app.Activity;
+import android.app.UiModeManager;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -62,7 +64,7 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
-        s.setUserAgentString(s.getUserAgentString() + " AnhCuoiApp/1.0");
+        s.setUserAgentString(s.getUserAgentString() + " AnhCuoiApp/1.1");
         web.addJavascriptInterface(new Bridge(), "AnhCuoiApp");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
@@ -78,6 +80,9 @@ public class MainActivity extends Activity {
                 if (failingUrl != null && failingUrl.startsWith(HOME)) showOffline();
             }
         });
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
         if (b != null) web.restoreState(b);
         else web.loadUrl(HOME);
     }
@@ -135,7 +140,18 @@ public class MainActivity extends Activity {
     /** Cầu nối cho trang web. Chỉ cho đọc trang xem thư mục công khai của Google Drive. */
     class Bridge {
         @JavascriptInterface
-        public String version() { return "1.0.0"; }
+        public String version() { return "1.1.0"; }
+
+        /** true nếu đang chạy trên Android TV / TV Box → trang web dùng giao diện TV (chữ to, điều khiển bằng remote) */
+        @JavascriptInterface
+        public boolean isTv() {
+            try {
+                UiModeManager m = (UiModeManager) getSystemService(UI_MODE_SERVICE);
+                if (m != null && m.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) return true;
+                return getPackageManager().hasSystemFeature("android.software.leanback")
+                    && !getPackageManager().hasSystemFeature("android.hardware.touchscreen");
+            } catch (Exception e) { return false; }
+        }
 
         @JavascriptInterface
         public void fetchText(final String url, final String cb) {
@@ -151,7 +167,7 @@ public class MainActivity extends Activity {
                         HttpURLConnection c = (HttpURLConnection) u.openConnection();
                         c.setConnectTimeout(15000);
                         c.setReadTimeout(30000);
-                        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AnhCuoiApp/1.0");
+                        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) AnhCuoiApp/1.1");
                         c.setRequestProperty("Accept-Language", "vi,en");
                         int code = c.getResponseCode();
                         if (code != 200) throw new Exception("Google Drive trả lỗi " + code + " (thư mục đã chia sẻ công khai chưa?)");

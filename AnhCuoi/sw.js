@@ -1,5 +1,5 @@
 // Service Worker riêng của app Ảnh Cưới — chỉ xử lý request trong /AnhCuoi/ và cache có tiền tố "anh-cuoi-"
-const CACHE = 'anh-cuoi-1.0.0';
+const CACHE = 'anh-cuoi-1.1.0';
 const SHELL = ['./', 'index.html', 'drive-scan.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const SCOPE = self.registration.scope;
 
