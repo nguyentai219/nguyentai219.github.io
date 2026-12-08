@@ -19,13 +19,25 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node anhcuoi/tools/quet-drive.js
+      # Giữ cho việc quét định kỳ không bị GitHub tự tắt: repo công khai mà 60 ngày không có thay đổi nào thì
+      # GitHub tắt các tác vụ chạy theo lịch. Nếu đã 45 ngày chưa có thay đổi → ghi ngày giờ vào keepalive.txt.
+      - name: Giữ tác vụ quét luôn chạy
+        run: |
+          last=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -ge 45 ]; then
+            date -u +"%Y-%m-%dT%H:%M:%SZ" > anhcuoi/data/keepalive.txt
+            echo "Đã 45 ngày không có thay đổi → cập nhật keepalive.txt"
+          fi
       - name: Lưu thay đổi
         run: |
-          if git diff --quiet -- anhcuoi/data; then echo "Không đổi"; exit 0; fi
+          if [ -z "$(git status --porcelain -- anhcuoi/data)" ]; then echo "Không đổi"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add anhcuoi/data
