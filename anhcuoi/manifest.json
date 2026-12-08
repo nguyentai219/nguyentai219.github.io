@@ -1,10 +1,10 @@
 {
-  "id": "/AnhCuoi/",
+  "id": "/anhcuoi/",
   "name": "Ảnh Cưới — Trình chiếu",
   "short_name": "Ảnh Cưới",
   "description": "Trình chiếu ảnh cưới từ Google Drive",
-  "start_url": "/AnhCuoi/",
-  "scope": "/AnhCuoi/",
+  "start_url": "/anhcuoi/",
+  "scope": "/anhcuoi/",
   "display": "fullscreen",
   "background_color": "#1a1014",
   "theme_color": "#1a1014",
