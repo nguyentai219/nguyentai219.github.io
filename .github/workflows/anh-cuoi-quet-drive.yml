@@ -1,0 +1,34 @@
+# Ảnh Cưới: tự quét thư mục Google Drive (config.json) → cập nhật AnhCuoi/data/index.json cho trang web.
+# (App Android tự quét trực tiếp mỗi lần mở; trình duyệt thì dùng file này vì bị chặn đọc thẳng Drive.)
+name: Ảnh Cưới — quét Google Drive
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['AnhCuoi/config.json', 'AnhCuoi/drive-scan.js', 'AnhCuoi/tools/**']
+permissions:
+  contents: write
+concurrency:
+  group: anh-cuoi-quet
+  cancel-in-progress: false
+jobs:
+  quet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node AnhCuoi/tools/quet-drive.js
+      - name: Lưu thay đổi
+        run: |
+          if git diff --quiet -- AnhCuoi/data; then echo "Không đổi"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AnhCuoi/data
+          git commit -m "Ảnh Cưới: cập nhật danh sách ảnh từ Google Drive"
+          git pull --rebase origin main
+          git push
