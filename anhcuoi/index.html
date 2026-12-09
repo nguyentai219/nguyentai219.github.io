@@ -137,7 +137,7 @@
     <img src="icon-192.png" alt="">
     <div>
       <h1>Ảnh Cưới</h1>
-      <div class="sub">Trình chiếu từ Google Drive · v1.1.2</div>
+      <div class="sub">Trình chiếu từ Google Drive · v1.1.3</div>
     </div>
     <div class="sp"></div>
     <button class="icon-btn" id="btnRescan" title="Quét lại">⟳</button>
@@ -404,38 +404,50 @@ $('sClose').onclick = () => {
 const faceCache = LS.get('faces', {});   // id → [x,y,w,h] (tỉ lệ 0..1 của vùng chứa mọi khuôn mặt) hoặc 0 (không có mặt)
 let faceCacheDirty = 0;
 function saveFaces() { if (!faceCacheDirty) return; faceCacheDirty = 0; const k = Object.keys(faceCache); if (k.length > 6000) k.slice(0, 1000).forEach(x => delete faceCache[x]); LS.set('faces', faceCache); }
-let faceApiP = null;
-function loadFaceApi() {
-  if (!faceApiP) faceApiP = new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'lib/face-api.js'; s.onload = res; s.onerror = () => rej(new Error('Không tải được bộ dò khuôn mặt')); document.head.appendChild(s);
-  }).then(async () => {
-    try { await faceapi.tf.setBackend('webgl'); } catch (e) {}
-    await faceapi.tf.ready();
-    await faceapi.nets.ssdMobilenetv1.loadFromUri('lib/model');
-    return faceapi;
-  }).catch(e => { faceApiP = null; throw e; });
-  return faceApiP;
+// Dò mặt chạy trong luồng riêng (face-worker.js) → luồng chính rảnh, hiệu ứng thu phóng không bị giật.
+// Trình duyệt quá cũ (không có Worker/OffscreenCanvas/createImageBitmap) thì bỏ dò mặt, phóng nhẹ vào giữa ảnh.
+const FACE_OK = typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined';
+let faceWorker = null, faceSeq = 0;
+const faceWait = new Map();   // mã yêu cầu → hàm trả kết quả
+function getFaceWorker() {
+  if (!faceWorker) {
+    faceWorker = new Worker('face-worker.js');
+    faceWorker.onmessage = e => { const f = faceWait.get(e.data.id); if (f) { faceWait.delete(e.data.id); f(e.data); } };
+    faceWorker.onerror = () => { faceWait.forEach(f => f({ ok: false })); faceWait.clear(); try { faceWorker.terminate(); } catch (x) {} faceWorker = null; };
+  }
+  return faceWorker;
 }
+function workerDetect(bitmap) {
+  return new Promise(res => {
+    const id = ++faceSeq;
+    faceWait.set(id, res);
+    getFaceWorker().postMessage({ id, bitmap }, [bitmap]);
+    setTimeout(() => { if (faceWait.has(id)) { faceWait.delete(id); res({ ok: false, error: 'timeout' }); } }, 60000);
+  });
+}
+let quietUntil = 0;   // không dò mặt trong lúc đang chuyển cảnh (mờ dần giữa 2 ảnh)
 let faceQueue = Promise.resolve();
 function detectFaces(id, img) {
   if (faceCache[id] !== undefined) return Promise.resolve(faceCache[id]);
-  if (!settings.faces || img.__tainted) return Promise.resolve(null);
+  if (!settings.faces || !FACE_OK || img.__tainted) return Promise.resolve(null);
   const job = faceQueue.then(async () => {
     if (faceCache[id] !== undefined) return faceCache[id];
-    const fa = await loadFaceApi();
+    const wait = quietUntil - performance.now();
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
     const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 900 / Math.max(W, H));
-    const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const dets = await fa.detectAllFaces(c, new fa.SsdMobilenetv1Options({ minConfidence: 0.35, maxResults: 40 }));
-    let boxes = dets.map(d => d.box).filter(b => b.width > 6);
+    // Thu nhỏ ảnh ngoài luồng chính rồi chuyển hẳn sang worker (không sao chép)
+    const bmp = await createImageBitmap(img, { resizeWidth: Math.round(W * k), resizeHeight: Math.round(H * k), resizeQuality: 'medium' });
+    const res = await workerDetect(bmp);
+    if (!res.ok) return null;   // lỗi → lần sau thử lại, không lưu
+    let boxes = res.boxes.filter(b => b[2] > 0.006);
     // Bỏ khuôn mặt quá nhỏ ở xa (người đi ngang phía sau) so với khuôn mặt lớn nhất
-    const maxW = Math.max(0, ...boxes.map(b => b.width));
-    boxes = boxes.filter(b => b.width >= maxW * 0.35);
+    const maxW = Math.max(0, ...boxes.map(b => b[2]));
+    boxes = boxes.filter(b => b[2] >= maxW * 0.35);
     let r = 0;
     if (boxes.length) {
-      let x0 = Math.min(...boxes.map(b => b.x)), y0 = Math.min(...boxes.map(b => b.y));
-      let x1 = Math.max(...boxes.map(b => b.x + b.width)), y1 = Math.max(...boxes.map(b => b.y + b.height));
-      r = [x0 / c.width, y0 / c.height, (x1 - x0) / c.width, (y1 - y0) / c.height].map(v => Math.round(v * 1000) / 1000);
+      const x0 = Math.min(...boxes.map(b => b[0])), y0 = Math.min(...boxes.map(b => b[1]));
+      const x1 = Math.max(...boxes.map(b => b[0] + b[2])), y1 = Math.max(...boxes.map(b => b[1] + b[3]));
+      r = [x0, y0, x1 - x0, y1 - y0].map(v => Math.round(v * 1000) / 1000);
     }
     faceCache[id] = r; faceCacheDirty = 1; setTimeout(saveFaces, 2000);
     return r;
@@ -638,6 +650,7 @@ function render(img, faces, item) {
   ph.style.transform = zoomIn ? A : B;
   curAnim = Z > 1 && ph.animate ? ph.animate([{ transform: zoomIn ? A : B }, { transform: zoomIn ? B : A }], { duration: dur, easing: 'cubic-bezier(.33,0,.4,1)', fill: 'forwards' }) : null;
   if (curAnim && paused) curAnim.pause();
+  quietUntil = performance.now() + 1700;
   requestAnimationFrame(() => requestAnimationFrame(() => sl.classList.add('on')));
   // Xoá slide cũ sau khi chuyển cảnh xong
   const olds = [...stage.children].filter(x => x !== sl);
@@ -779,8 +792,8 @@ function askResume() {
   await rescan();
   if (!tree) return;
   if (!asked && !playing) askResume();
-  // Tải sẵn bộ dò khuôn mặt khi rảnh
-  if (settings.faces && settings.zoom) setTimeout(() => loadFaceApi().catch(() => {}), 3000);
+  // Khởi động sẵn bộ dò khuôn mặt (trong luồng riêng) khi rảnh
+  if (settings.faces && settings.zoom && FACE_OK) setTimeout(() => { try { getFaceWorker(); } catch (e) {} }, 3000);
 })();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

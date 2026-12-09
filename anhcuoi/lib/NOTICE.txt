@@ -1,0 +1,3 @@
+face-api.js — @vladmandic/face-api 1.7.15 (MIT, xem LICENSE-face-api.txt), có kèm TensorFlow.js 4.22.0.
+tfjs-backend-wasm*.wasm — @tensorflow/tfjs-backend-wasm 4.22.0, Apache License 2.0, https://github.com/tensorflow/tfjs
+model/ssd_mobilenetv1_model* — mô hình dò khuôn mặt SSD MobileNet v1 đi kèm @vladmandic/face-api (MIT).
